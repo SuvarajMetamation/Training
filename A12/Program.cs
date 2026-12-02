@@ -39,9 +39,9 @@ static class Wordle {
       DisplayBoard ();
       DisplayAlphabets ();
       while (!sIsGameOver) {
-         bool refreshAlphabet = UpdateGame (ReadKey (true));
+         bool refresh = UpdateGame (ReadKey (true));
          DisplayBoard ();
-         if (refreshAlphabet) DisplayAlphabets ();
+         if (refresh) DisplayAlphabets ();
       }
       PrintResult ();
       CursorVisible = true;
@@ -72,10 +72,10 @@ static class Wordle {
 
    // Displays the game board
    static void DisplayBoard () {
-      GetPosition (out _, out int top);
+      var (_, top) = GetPosition ();
       int boardLeft = (WindowWidth - 19) / 2;
       int evaluatedCount = sInputs.Count - sWord.Length;
-      for (int row = 0; row < MAXTRIES; row++) {
+      for (int row = 0; row < MAXTRIES; row++)
          for (int col = 0; col < LEN; col++) {
             int index = row * LEN + col;
             char ch = index < sInputs.Count ? sInputs[index].Item1 : ' ';
@@ -91,19 +91,18 @@ static class Wordle {
             Write ($" {ch} ");
             ResetColor ();
          }
-      }
    }
 
    // Displays the alphabet with the evaluated letter colors
    static void DisplayAlphabets () {
-      GetPosition (out int left, out int top);
+      var (left, top) = GetPosition ();
       int evaluatedCount = sInputs.Count - sWord.Length;
       var evaluated = sInputs.Take (evaluatedCount);
       SetCursorPosition ((WindowWidth - BOARDWIDTH) / 2, top + MAXTRIES + 1);
       WriteLine (new string ('\u2500', BOARDWIDTH));
       SetCursorPosition (left, top + MAXTRIES + 2);
       int index = 0;
-      foreach (char ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+      for (char ch = 'A'; ch <= 'Z'; ch++) {
          BackgroundColor = evaluated.Any (x => x.Item1 == ch && x.Item2 == Exact) ? Green :
                            evaluated.Any (x => x.Item1 == ch && x.Item2 == Misplaced) ? DarkYellow :
                            evaluated.Any (x => x.Item1 == ch && x.Item2 == Absent) ? DarkGray :
@@ -118,7 +117,7 @@ static class Wordle {
 
    // Displays the game title and instructions
    static void DisplayHeader () {
-      GetPosition (out int left, out int top);
+      var (left, top) = GetPosition ();
       SetCursorPosition (left, top - 4);
       ForegroundColor = Green;
       WriteCentered ("W O R D L E");
@@ -136,24 +135,22 @@ static class Wordle {
       if (ch is >= 'A' and <= 'Z' && sWord.Length < LEN) {
          sInputs.Add ((ch, EState.None));
          sWord += ch;
-         return false;
       }
       // Evaluate the entered word
-      if (info.Key == Enter && sWord.Length == LEN) {
+      else if (info.Key == Enter && sWord.Length == LEN) {
          if (sValidWords.Contains (sWord)) {
             sIsFound = sWord == sSeed;
             Restructure ();
-            sWord = string.Empty;
+            sWord = "";
             sIsGameOver = sIsFound || sInputs.Count / LEN == MAXTRIES;
             return true;
          }
          sInputs.RemoveRange (sInputs.Count - LEN, LEN);
          PrintMsg (sWord);
-         sWord = string.Empty;
-         return false;
+         sWord = "";
       }
       // Remove the last entered character
-      if ((info.Key is Backspace or Delete) && sWord.Length > 0) {
+      else if ((info.Key is Backspace or Delete) && sWord.Length > 0) {
          sInputs.RemoveAt (sInputs.Count - 1);
          sWord = sWord[..^1];
       }
@@ -186,34 +183,32 @@ static class Wordle {
 
    // Prints the game result
    static void PrintResult () {
-      GetPosition (out int left, out int top);
+      var (left, top) = GetPosition ();
       SetCursorPosition (left, top + BOARDHEIGHT + 1);
-      if (sIsFound) {
-         ForegroundColor = Green;
-         WriteCentered ("Congratulations! You found the word!");
-         SetCursorPosition (left, CursorTop + 1);
-         WriteCentered ($"Attempts used: {sInputs.Count / LEN}/{MAXTRIES}");
-      } else {
-         ForegroundColor = Yellow;
-         WriteCentered ("Game Over!");
-         SetCursorPosition (left, CursorTop + 1);
-         WriteCentered ($"The correct word was: {sSeed}");
-      }
+      ForegroundColor = sIsFound ? Green : Yellow;
+      WriteCentered (sIsFound ? "Congratulations! You found the word!" : "Game Over!");
+      SetCursorPosition (left, CursorTop + 1);
+      WriteCentered (sIsFound ? $"Attempts used: {sInputs.Count / LEN}/{MAXTRIES}" :
+                                $"The correct word was: {sSeed}");
       ResetColor ();
    }
 
    // Prints a message for an invalid word
    static void PrintMsg (string s) {
-      GetPosition (out int left, out int top);
+      var (left, top) = GetPosition ();
       int messageTop = Min (WindowHeight - 1, top + BOARDHEIGHT + 1);
       SetCursorPosition (left, messageTop);
       ForegroundColor = Yellow;
       WriteLine ($"{s} is not a word");
-      ResetColor ();
+      SetCursorPosition (left, messageTop + 1);
       WriteLine ("Enter any key to continue");
+      ResetColor ();
       ReadKey (true);
-      SetCursorPosition (left, messageTop);
-      Write (new string (' ', 55));
+      // Clear both message lines
+      SetCursorPosition (0, messageTop);
+      Write (new string (' ', WindowWidth));
+      SetCursorPosition (0, messageTop + 1);
+      Write (new string (' ', WindowWidth));
    }
    #endregion
 
@@ -225,10 +220,8 @@ static class Wordle {
    }
 
    // Gets the starting position to centre the game in the console
-   static void GetPosition (out int left, out int top) {
-      left = Max (0, (WindowWidth - BOARDWIDTH) / 2);
-      top = Max (0, (WindowHeight - BOARDHEIGHT) / 2);
-   }
+   static (int Left, int Top) GetPosition () =>
+      (Max (0, (WindowWidth - BOARDWIDTH) / 2), Max (0, (WindowHeight - BOARDHEIGHT) / 2));
    #endregion
 
    #region Private data ---------------------------------------------
