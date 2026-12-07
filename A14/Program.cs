@@ -38,7 +38,8 @@ class Program {
 
    // Helper function for asking the output format
    static ConsoleKey AskOutputFormat () {
-      WriteLine ("Enter the output format:\n(1) Console\n(2) File\nChoice: ");
+      WriteLine ("Enter the output format:\n(1) Console\n(2) File");
+      Write ("Choice: ");
       return ReadKey ().Key;
    }
    #endregion
