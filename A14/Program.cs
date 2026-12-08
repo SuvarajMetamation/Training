@@ -10,6 +10,7 @@
 using System.Reflection;
 using static System.Console;
 using static System.ConsoleKey;
+using static System.StringSplitOptions;
 
 namespace A14;
 
@@ -21,17 +22,18 @@ class Program {
          var assembly = Assembly.GetExecutingAssembly ();
          using var stream = assembly.GetManifestResourceStream ("A14.data.words.txt");
          using var reader = new StreamReader (stream!);
-         var words = reader.ReadToEnd ().Split (Environment.NewLine);
+         var words = reader.ReadToEnd ().Split (Environment.NewLine, RemoveEmptyEntries);
          var groups = words.GroupBy (word => new string ([.. word.Order ()]))
-            .Where (group => group.Count () > 1).OrderByDescending (group => group.Count ());
+            .Where (group => group.Count () > 1).Select (group => group.Order ().ToArray ())
+            .OrderByDescending (group => group.Length);
          var choice = AskOutputFormat ();
          // Console output
          if (choice is D1 or NumPad1)
-            foreach (var data in groups) WriteLine ($"{data.Count ()} {string.Join (' ', data)}");
+            foreach (var data in groups) WriteLine ($"{data.Length} {string.Join (' ', data)}");
          // Write the anagrams as a text file format
          else if (choice is D2 or NumPad2)
             File.WriteAllLines (@"..\..\..\data\anagrams.txt", // Output file
-               groups.Select (group => $"{group.Count ()} {string.Join (" ", group)}"));
+               groups.Select (group => $"{group.Length} {string.Join (" ", group)}"));
          else WriteLine ("Oops!!..Invalid choice.");
       } catch (Exception ex) { WriteLine (ex.Message); }
    }
@@ -39,8 +41,7 @@ class Program {
    // Helper function for asking the output format
    static ConsoleKey AskOutputFormat () {
       WriteLine ("Enter the output format:\n(1) Console\n(2) File");
-      Write ("Choice: ");
-      return ReadKey ().Key;
+      return ReadKey (true).Key;
    }
    #endregion
 }
