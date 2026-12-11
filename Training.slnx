@@ -7,4 +7,6 @@
   <Project Path="A09.1/A09.1.csproj" />
   <Project Path="A09/A09.csproj" />
   <Project Path="A14/A14.csproj" />
+  <Project Path="A15/A15.csproj" />
+  <Project Path="QueueTest/QueueTest.csproj" Id="60cb1aa8-24ce-45fa-b82c-289f0af4f188" />
 </Solution>
