@@ -1,4 +1,5 @@
 ﻿using A15;
+using static Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
 namespace QueueTest;
 
@@ -6,40 +7,49 @@ namespace QueueTest;
 [TestClass]
 public sealed class PriorityQueueTests {
    #region Test Methods ---------------------------------------------
+   // Tests enqueue operation, IsEmpty state, and dequeue of the smallest element.
    [TestMethod]
    public void TestEnqueue () {
       PriorityQueue<int> q = [];
-      Assert.IsTrue (q.IsEmpty);
+      IsTrue (q.IsEmpty);
       q.Enqueue (3);
-      Assert.IsFalse (q.IsEmpty);
+      IsFalse (q.IsEmpty);
       q.Enqueue (1);
       q.Enqueue (2);
-      Assert.AreEqual (1, q.Dequeue ());
+      AreEqual (1, q.Dequeue ());
    }
 
+   // Tests dequeue operation and verifies the smallest element is returned.
    [TestMethod]
    public void TestDequeue () {
       PriorityQueue<int> q = [];
-      Assert.IsTrue (q.IsEmpty);
-      Assert.Throws<InvalidOperationException> (() => q.Dequeue ());
       q.Enqueue (2);
       q.Enqueue (-1);
-      Assert.AreEqual (-1, q.Dequeue ());
+      AreEqual (-1, q.Dequeue ());
    }
 
+   // Tests priority queue ordering with 10000 randomly generated integers.
    [TestMethod]
    public void TestRandom () {
       const int MAX = 10000;
       var (q, list, r) = (new PriorityQueue<int> (), new List<int> (), new Random ());
-      Assert.IsTrue (q.IsEmpty);
+      IsTrue (q.IsEmpty);
       for (int i = 0; i < MAX; i++) {
          var element = r.Next (int.MinValue, int.MaxValue);
          q.Enqueue (element);
          list.Add (element);
       }
-      Assert.IsFalse (q.IsEmpty);
+      IsFalse (q.IsEmpty);
       list.Sort ();
-      for (int i = 0; i < MAX; i++) Assert.AreEqual (list[i], q.Dequeue ());
+      for (int i = 0; i < MAX; i++) AreEqual (list[i], q.Dequeue ());
+   }
+
+   // Tests the exception type and message when dequeue is called on an empty queue.
+   [TestMethod]
+   public void TestEmptyQueue () {
+      var queue = new PriorityQueue<int> ();
+      var ex = Throws<InvalidOperationException> (() => queue.Dequeue ());
+      AreEqual ("The priority queue is empty.", ex.Message);
    }
    #endregion
 }
